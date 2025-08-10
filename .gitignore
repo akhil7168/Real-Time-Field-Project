@@ -1,0 +1,33 @@
+# PHP
+*.log
+*.cache
+*.tmp
+*.temp
+
+# Database
+*.sql
+*.db
+
+# IDE/Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Dependencies (if using Composer)
+vendor/
+composer.lock
+
+# Configuration files with sensitive data
+config.php
+database.php

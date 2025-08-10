@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <title>Home Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .sidepanel {
+            height: 100%;
+            width: 250px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background-color: #333;
+            overflow-x: hidden;
+            transition: 0.5s;
+            padding-top: 60px;
+        }
+        
+        .sidepanel a {
+            padding: 10px 8px 10px 16px;
+            text-decoration: none;
+            font-size: 20px;
+            color: white;
+            display: block;
+            transition: 0.3s;
+            position: relative; /* Necessary for absolute positioning */
+        }
+        
+        .sidepanel a .text {
+            position: absolute;
+            left: 50px; /* Adjust as needed */
+            top: 50%;
+            transform: translateY(-50%);
+            transition: opacity 0.3s;
+        }
+       
+        .sidepanel.collapsed a .text {
+            opacity: 0;
+        }
+
+        .sidepanel a i {
+            margin-right: 8px; /* Add spacing between icon and text */
+        }
+        .sidepanel a:hover {
+            background-color: #555;
+        }
+        
+        .content {
+            margin-left: 250px;
+            padding: 20px;
+            transition: margin-left 0.5s;
+        }
+        
+        @media screen and (max-height: 450px) {
+            .sidepanel {padding-top: 15px;}
+            .sidepanel a {font-size: 18px;}
+        }
+        
+        .collapsed {
+            width: 60px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+    </style>
+</head>
+<body>
+<div class="sidepanel" id="sidepanel">
+    <a href="#" onclick="toggleSidePanel()">
+        <i class="fas fa-bars"></i> <!-- Font Awesome bars icon -->
+    </a>
+    <a href="#" onclick="showView('home')">
+        <i class="fas fa-home"></i> <!-- Font Awesome home icon -->
+        <span class="text">Home Page</span> <!-- Text hidden when collapsed -->
+    </a>
+    <a href="#" onclick="showView('request')">
+        <i class="fas fa-calendar-plus"></i> <!-- Font Awesome calendar-plus icon -->
+        <span class="text">Request Leave</span> <!-- Text hidden when collapsed -->
+    </a>
+    <a href="#" onclick="showView('previous')">
+        <i class="fas fa-history"></i> <!-- Font Awesome history icon -->
+        <span class="text">Previous Leaves</span> <!-- Text hidden when collapsed -->
+    </a>
+    <a href="#" onclick="showView('account')">
+        <i class="fas fa-user-cog"></i> <!-- Font Awesome user-cog icon -->
+        <span class="text">Account</span> <!-- Text hidden when collapsed -->
+    </a>
+</div>
+    
+<div class="content" id="content">
+    <div id="home" class="view">
+        <h2>Home Page</h2>
+        <p>Welcome to the home page!</p>
+    </div>
+    <div id="request" class="view hidden">
+        <h2>Request Leave</h2>
+        <form id="leave-form" action="process_leave.php" method="POST">
+            <div class="form-group">
+                <label for="from">From:</label>
+                <input type="text" id="from" name="from" class="date-input" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="to">To:</label>
+                <input type="text" id="to" name="to" class="date-input" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="leave_type">Leave Type:</label>
+                <select id="leave_type" name="leave_type" required>
+                    <option value="not specified"> </option>
+                    <option value="medical leave">Medical Leave</option>
+                    <option value="personal">Personal</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="reason">Reason:</label>
+                <textarea id="reason" name="reason" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <input type="submit" value="Submit">
+            </div>
+        </form>
+    </div>
+    
+    
+    <div id="previous" class="view hidden">
+        <h2>Previous Leaves</h2>
+        <div id="previous-leaves"></div>
+    </div>
+    <div id="account" class="view hidden">
+        <h2>Account</h2>
+        <div id="personal-info">
+            <h3>Personal Information</h3>
+            <!-- Display student information -->
+            <div id="student-info">
+                <!-- Student information will be displayed here -->
+            </div>
+        </div>
+        <div id="change-password">
+            <h3>Change Password</h3>
+            <!-- Form to change password -->
+            <form id="change-password-form" action="update_password.php" method="POST">
+                <div class="form-group">
+                    <label for="current-password">Current Password:</label>
+                    <input type="password" id="current-password" name="current-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="new-password">New Password:</label>
+                    <input type="password" id="new-password" name="new-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm-password">Confirm New Password:</label>
+                    <input type="password" id="confirm-password" name="confirm-password" required>
+                </div>
+                <div class="form-group">
+                    <input type="submit" value="Change Password">
+                </div>
+            </form>
+        </div>
+        <button onclick="logout()">Logout</button>
+        <button onclick="fetchStudentInfo()">Student Info</button>
+    </div>
+    
+</div>
+
+<script>
+    function toggleSidePanel() {
+        var sidepanel = document.getElementById("sidepanel");
+        sidepanel.classList.toggle("collapsed");
+    }
+    
+    function showView(viewId) {
+        var views = document.querySelectorAll('.view');
+        for (var i = 0; i < views.length; i++) {
+            if (views[i].id === viewId) {
+                views[i].classList.remove('hidden');
+            } else {
+                views[i].classList.add('hidden');
+            }
+        }
+    }
+
+    function fetchStudentInfo() {
+        fetch('retrieve_student_info.php')
+            .then(response => response.json())
+            .then(data => {
+                const studentInfoDiv = document.getElementById('student-info');
+                studentInfoDiv.innerHTML = `
+                    <p><strong>Name:</strong> ${data.name}</p>
+                    <p><strong>Roll No:</strong> ${data.rollno}</p>
+                    <p><strong>Branch:</strong> ${data.branch}</p>
+                    <p><strong>Section:</strong> ${data.section}</p>
+                    <!-- Add more fields as needed -->
+                `;
+            })
+            .catch(error => console.error('Error fetching student info:', error));
+    }
+
+    // Function to handle form submission for changing password
+    document.getElementById('change-password-form').addEventListener('submit', function(event) {
+        event.preventDefault(); // Prevent default form submission
+        // Fetch the form data
+        const formData = new FormData(this);
+        // Make a POST request to update_password.php with form data
+        fetch('update_password.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            // Display the response message
+            alert(data.message);
+        })
+        .catch(error => console.error('Error updating password:', error));
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    flatpickr('.date-input', {
+        dateFormat: 'd-m-Y', 
+        minDate: 'today'
+    });
+</script>
+<script>
+    window.onload = function() {
+        // Function to fetch previous leaves
+        function fetchPreviousLeaves() {
+            fetch('retrieve_previous_leaves.php') // Replace 'retrieve_previous_leaves.php' with the correct path to your PHP script
+            .then(response => response.json())
+            .then(data => {
+                const previousLeavesContainer = document.getElementById('previous-leaves');
+                if (data.length === 0) {
+                    previousLeavesContainer.innerHTML = "<p>No previous leaves found.</p>";
+                } else {
+                    previousLeavesContainer.innerHTML = ""; // Clear previous content
+                    data.forEach(leave => {
+                        // Create a div element for each leave and append it to the container
+                        const leaveDiv = document.createElement('div');
+                        leaveDiv.innerHTML = `
+                            <p><strong>From:</strong> ${leave.from_date}</p>
+                            <p><strong>To:</strong> ${leave.to_date}</p>
+                            <p><strong>Type:</strong> ${leave.leave_type}</p>
+                            <p><strong>Reason:</strong> ${leave.reason}</p>
+                            <hr>
+                        `;
+                        previousLeavesContainer.appendChild(leaveDiv);
+                    });
+                }
+            })
+            .catch(error => console.error('Error fetching previous leaves:', error));
+        }
+    
+        // Call fetchPreviousLeaves function when the "Previous Leaves" view is shown
+        showView('previous');
+        fetchPreviousLeaves();
+    };
+    </script>
+</body>
+</html>
